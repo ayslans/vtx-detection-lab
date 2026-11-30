@@ -150,7 +150,7 @@ jobs:
           python -m pip install "pydantic>=2.7.0" "pydantic-settings>=2.2.0" "pyyaml>=6.0.1" "httpx>=0.27.0" "typer>=0.12.0" "rich>=13.7.0"
 
       - name: Download replay alerts JSONL artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: atomic-replay-report
           path: artifacts
