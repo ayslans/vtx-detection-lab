@@ -13,9 +13,14 @@ build/
 .env
 .env.*
 !.env.example
+*.pem
 
 # Artefatos locais temporários (evidências oficiais ficam em docs/evidence/)
 telemetry/output/
+out/
+vendor/
+*.sqlite3
+*.bak.*
 *.log
 
 # SO e editores
