@@ -1,32 +1,39 @@
-# vtx-detection-lab — Project Cookbook
+<div align="center">
+
+# vtx-detection-lab
+
+**Laboratório de Detection-as-Code para engenharia de detecção (Blue Team, SOC e AppSec) em ambientes FinTech / PCI-DSS.**
 
 [![CI](https://github.com/ayslans/vtx-detection-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ayslans/vtx-detection-lab/actions/workflows/ci.yml)
-![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3133FF?style=flat)
-![Detection-as-Code](https://img.shields.io/badge/Detection--as--Code-Sigma-B743FF?style=flat)
-![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK-3133FF?style=flat)
-![Docker Non-Root](https://img.shields.io/badge/docker-non--root-2496ED?style=flat)
-[![License: MIT](https://img.shields.io/badge/License-MIT-3133FF?style=flat)](https://github.com/ayslans/vtx-detection-lab/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Detection-as-Code](https://img.shields.io/badge/Detection--as--Code-Sigma-B743FF)
+![MITRE](https://img.shields.io/badge/MITRE-ATT%26CK-3133FF)
+![Docker](https://img.shields.io/badge/Docker-usu%C3%A1rio_sem_privil%C3%A9gios-2496ED?logo=docker&logoColor=white)
 
-Laboratório de **Detection-as-Code** para engenharia de detecção (**Blue Team / SOC / AppSec**) em ambientes **FinTech / PCI-DSS**. Combina regras declarativas em **YAML** com paridade validada em **Wazuh XML**, mapeamento **MITRE ATT&CK**, motor de *replay* de telemetria simulada (estilo **Atomic Red Team**) com cálculo de **Precision / Recall**, Quality Gate para CI/CD (`--strict`) e playbooks estruturados de **Resposta a Incidentes (IR)**.
+</div>
 
 ---
 
 ## Sumário
 
-1. [Visão Geral e Arquitetura](#1-visão-geral-e-arquitetura)
-2. [Pré-requisitos e Setup](#2-pré-requisitos-e-setup)
-3. [Receitas Operacionais (Cookbook)](#3-receitas-operacionais-cookbook)
-4. [Catálogo de Regras MITRE ATT&CK & Playbooks IR](#4-catálogo-de-regras-mitre-attck--playbooks-ir)
-5. [Resultado Validado no Replay (Evidência)](#5-resultado-validado-no-replay-evidência)
-6. [Governança, SLAs e Compliance](#6-governança-slas-e-compliance)
-7. [Testes e Qualidade](#7-testes-e-qualidade)
-8. [Estrutura do Repositório](#8-estrutura-do-repositório)
-9. [Troubleshooting Rápido](#9-troubleshooting-rápido)
-10. [Disclaimer](#10-disclaimer)
+- [Visão geral e arquitetura](#visão-geral-e-arquitetura)
+- [Começando](#começando)
+- [Receitas operacionais](#receitas-operacionais)
+- [Catálogo de regras e playbooks](#catálogo-de-regras-e-playbooks)
+- [Resultado do replay](#resultado-do-replay)
+- [Governança e compliance](#governança-e-compliance)
+- [Testes](#testes)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Solução de problemas](#solução-de-problemas)
+- [Fluxo de contribuição](#fluxo-de-contribuição)
+- [Avisos](#avisos)
+- [Documentação](#documentação)
 
 ---
 
-## 1. Visão Geral e Arquitetura
+## Visão geral e arquitetura
+
+Combina regras declarativas em **YAML** com paridade validada em **Wazuh XML**, mapeamento **MITRE ATT&CK**, motor de *replay* de telemetria simulada (estilo **Atomic Red Team**) com cálculo de **Precision / Recall**, Quality Gate para CI/CD (`--strict`) e playbooks estruturados de **Resposta a Incidentes (IR)**.
 
 O fluxo garante que toda regra de detecção passe por validação sintática, conferência de paridade com o SIEM (**Wazuh**) e testes determinísticos contra ataques simulados (True Positives) e eventos benignos (True Negatives) antes de chegar à produção.
 
@@ -47,7 +54,7 @@ flowchart LR
 
 ---
 
-## 2. Pré-requisitos e Setup
+## Começando
 
 **Requisitos:** Python 3.11+, `python3-venv` (Linux/WSL) e Docker + Docker Compose (opcional, para execução containerizada).
 
@@ -62,16 +69,16 @@ pip install -e ".[dev]"
 
 ---
 
-## 3. Receitas Operacionais (Cookbook)
+## Receitas operacionais
 
-### Receita 1 — Validar Catálogo YAML e Paridade com Wazuh XML
+### Receita 1: Validar Catálogo YAML e Paridade com Wazuh XML
 Verifica contratos das regras, regexes e alinhamento de técnicas MITRE ATT&CK entre `rules/sigma_lite/` e `rules/wazuh/local_rules.xml`.
 
 ```bash
 python -m vtx_detection_lab.main validate
 ```
 
-### Receita 2 — Executar Replay de Telemetria com Quality Gate (`--strict`)
+### Receita 2: Executar Replay de Telemetria com Quality Gate (`--strict`)
 Executa o conjunto de eventos simulados e retorna código de saída `1` caso ocorra qualquer **False Positive** ou **False Negative** (pronto para esteiras CI/CD).
 
 ```bash
@@ -81,7 +88,7 @@ python -m vtx_detection_lab.main replay \
   --strict
 ```
 
-### Receita 3 — Atalhos via Makefile
+### Receita 3: Atalhos via Makefile
 ```bash
 make test       # Executa toda a suíte pytest
 make validate   # Valida regras YAML e Wazuh XML
@@ -89,7 +96,7 @@ make replay     # Roda replay com --strict e atualiza relatório
 make cov        # Executa testes com relatório de cobertura
 ```
 
-### Receita 4 — Execução Isolada via Docker Compose
+### Receita 4: Execução Isolada via Docker Compose
 ```bash
 # Validar regras em container limpo
 docker compose --profile validate up --build --abort-on-container-exit
@@ -101,16 +108,23 @@ docker compose --profile replay up --build --abort-on-container-exit
 docker compose --profile test up --build --abort-on-container-exit
 ```
 
-### Receita 5 — Fluxo para Adicionar uma Nova Detecção
+### Receita 5: Fluxo para Adicionar uma Nova Detecção
 1. Crie o arquivo YAML em `rules/sigma_lite/vtx_100X_<nome>.yaml`.
 2. Adicione a regra correspondente em `rules/wazuh/local_rules.xml` com o mesmo `<mitre><id>`.
 3. Inclua ao menos 1 evento positivo (`expected_rule_id: "VTX-100X"`) e 1 evento benigno (`expected_rule_id: null`) em `telemetry/fixtures/atomic_replay_events.json`.
 4. Crie o playbook de IR correspondente em `playbooks/ir_vtx_100X_<nome>.md`.
 5. Rode `pytest -v` e `python -m vtx_detection_lab.main replay --strict`.
 
+### Receita 6: Normalizar logs e correlacionar resultados
+
+| Comando | O que faz |
+| :--- | :--- |
+| `python -m vtx_detection_lab.main normalize --help` | Converte logs Nginx e FastAPI em eventos JSONL com `asset_id` |
+| `python -m vtx_detection_lab.main correlate --help` | Consolida alertas enriquecidos, evidências SHA-256 e triagem de vulnerabilidades por `asset_id` |
+
 ---
 
-## 4. Catálogo de Regras MITRE ATT&CK & Playbooks IR
+## Catálogo de regras e playbooks
 
 | Rule ID | Wazuh SID | Técnica MITRE | Tática | Severidade | Fonte | Playbook IR |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
@@ -121,7 +135,7 @@ docker compose --profile test up --build --abort-on-container-exit
 
 ---
 
-## 5. Resultado Validado no Replay (Evidência)
+## Resultado do replay
 
 Resultado da bateria oficial em `telemetry/fixtures/atomic_replay_events.json` (6 simulações de ataque + 4 eventos administrativos benignos):
 
@@ -139,7 +153,7 @@ Resultado da bateria oficial em `telemetry/fixtures/atomic_replay_events.json` (
 
 ---
 
-## 6. Governança, SLAs e Compliance
+## Governança e compliance
 
 - **PCI-DSS v4.0:** Req. 8.3 (Credenciais e tentativas de acesso), Req. 10.2 (Auditoria e logs), Req. 11.5 (Detecção de intrusão) e Req. 12.10 (Resposta a incidentes).
 - **NIST CSF 2.0:** `DE.CM-01`, `DE.CM-03`, `DE.CM-09`, `DE.AE-02`, `DE.AE-03`, `RS.AN-03` e `RS.MI-01`.
@@ -149,7 +163,7 @@ Consulte a matriz completa em [`docs/compliance_mapping.md`](docs/compliance_map
 
 ---
 
-## 7. Testes e Qualidade
+## Testes
 
 A suíte automatizada (`pytest`) valida contratos Pydantic, integridade de regras YAML/Wazuh XML, isolamento de `log_source`, detecção de FPs/FNs, leitura `.jsonl` e execução *end-to-end* da CLI:
 
@@ -160,7 +174,7 @@ pytest --cov=vtx_detection_lab --cov-report=term-missing
 
 ---
 
-## 8. Estrutura do Repositório
+## Estrutura do repositório
 
 ```text
 vtx-detection-lab/
@@ -194,7 +208,7 @@ vtx-detection-lab/
 
 ---
 
-## 9. Troubleshooting Rápido
+## Solução de problemas
 
 - **Erro `No such file or directory` ao rodar `validate` ou `replay`:** execute os comandos a partir da raiz do repositório (`vtx-detection-lab/`).
 - **`.venv` incompatível no WSL:** recrie o ambiente virtual dentro do Linux (`python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"`).
@@ -202,7 +216,16 @@ vtx-detection-lab/
 
 ---
 
-## 10. Disclaimer
+## Fluxo de contribuição
+
+1. Crie uma branch a partir de `main`.
+2. Abra um pull request com o que mudou, por quê e como foi verificado.
+
+O Dependabot propõe atualizações semanais de pacotes, imagem e actions. O PR-Agent comenta a revisão nos pull requests quando o secret `OPENAI_KEY` está cadastrado; quem tem acesso ao repositório pode pedir outra com o comentário `/review`.
+
+---
+
+## Avisos
 
 - **Uso Educacional e Ambiente Isolado:** Este repositório tem finalidade exclusivamente educacional, defensiva (Blue Team / Detection Engineering) e de portfólio técnico. Simulações de técnicas adversárias devem ocorrer somente em ambientes controlados e autorizados.
 - **Ausência de Garantia (*As-Is*):** O código, as regras e os playbooks são fornecidos "como estão", sem garantias expressas ou implícitas de adequação a ambientes produtivos específicos.
@@ -213,7 +236,7 @@ vtx-detection-lab/
 
 ---
 
-## Documentação Complementar
+## Documentação
 
 - [Arquitetura e Decisões Técnicas (ADRs)](docs/architecture.md)
 - [Mapeamento de Compliance (PCI-DSS, NIST CSF e CIS Controls)](docs/compliance_mapping.md)
